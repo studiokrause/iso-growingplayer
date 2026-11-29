@@ -1,0 +1,27 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "isogrowingplayer",
+	"name": "isogrowingplayer",
+	"shortname": "isogp",
+	"description": "Control ISO GrowingPlayer: both players (transport, speed, A-B, markers), the playlist, files, NDI and monitoring, with the status shown on Stream Deck buttons",
+	"version": "0.3.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/studiokrause/iso-growingplayer.git",
+	"bugs": "https://github.com/studiokrause/iso-growingplayer/issues",
+	"maintainers": [
+		{
+			"name": "Studio Krause"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Studio Krause",
+	"products": ["ISO GrowingPlayer"],
+	"keywords": ["replay", "player", "ISO", "slow motion", "OSC", "NDI"]
+}

@@ -1,0 +1,16 @@
+build/
+dist/
+# zrzuty i nagrania lokalne
+out/
+.vs/
+.vscode/
+*.user
+*.pdb
+*.obj
+*.log
+Thumbs.db
+
+# modul Companion: biblioteki i pliki posrednie
+node_modules/
+companion/*/pkg/
+*.tgz
