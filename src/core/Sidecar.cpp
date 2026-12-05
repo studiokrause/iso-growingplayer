@@ -55,6 +55,10 @@ bool Sidecar::load(const QString& path, Sidecar& out) {
         const QJsonObject p = value.toObject();
         s.pauses.append({p.value(QStringLiteral("atMs")).toDouble(), p.value(QStringLiteral("durationMs")).toDouble()});
     }
+    for (const QJsonValue& value : o.value(QStringLiteral("markers")).toArray()) {
+        const QJsonObject m = value.toObject();
+        s.markers.append({m.value(QStringLiteral("atMs")).toDouble(), m.value(QStringLiteral("name")).toString()});
+    }
     out = s;
     return true;
 }

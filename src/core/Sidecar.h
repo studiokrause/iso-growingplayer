@@ -14,6 +14,11 @@ struct Sidecar {
     struct Pause {
         double atMs = 0, durationMs = 0;
     };
+    struct Marker {              // marker postawiony w ISO Recorderze (od 3.9)
+        double atMs = 0;
+        QString name;
+        bool operator==(const Marker&) const = default;
+    };
     QString path, channel, session;
     QDateTime startedUtc;
     bool inProgress = false;
@@ -24,6 +29,7 @@ struct Sidecar {
     int width = 0, height = 0;
     QList<Part> parts;
     QList<Pause> pauses;
+    QList<Marker> markers;
 
     // Wzorzec nazwy czesci, gdy lista czesci jest jeszcze pusta: nazwa pliku opisu bez rozszerzenia.
     QString baseName() const;

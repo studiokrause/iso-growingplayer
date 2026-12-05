@@ -653,6 +653,8 @@ void MainWindow::refreshDeck(int index, const PlayerStatus& s) {
             t.endUs = s.durationUs;
             t.availableUs = s.durationUs;
             t.bufferUs = s.open ? qint64(s.bufferNeed * 1e6) : 0;
+            if (known)
+                for (const Sidecar::Marker& m : info.markers) t.flags.append({qint64(m.atMs * 1000), m.name});
             const auto points = m_core->points.value(s.path);
             t.aUs = points.a;
             t.bUs = points.b;

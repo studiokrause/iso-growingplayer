@@ -28,6 +28,7 @@ struct ClipInfo {
     double fps = 0;
     Codec codec = Codec::None;
     QList<Sidecar::Pause> pauses;    // na osi tego pliku (ms)
+    QList<Sidecar::Marker> markers;  // markery ISO Recordera, na osi tego pliku (ms)
 
     // Czas zegarowy klatki z pozycji posUs (uwzglednia pauzy nagrania).
     QDateTime wallTime(qint64 posUs) const;

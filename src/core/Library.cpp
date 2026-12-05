@@ -26,7 +26,7 @@ QDateTime timeFromName(const QString& name) {
 bool same(const ClipInfo& a, const ClipInfo& b) {
     return a.path == b.path && a.name == b.name && a.channel == b.channel && a.start == b.start && a.durationUs == b.durationUs &&
            a.status == b.status && a.idleSeconds == b.idleSeconds && a.part == b.part && a.parts == b.parts && a.width == b.width &&
-           a.height == b.height && a.fps == b.fps && a.codec == b.codec && a.pauses.size() == b.pauses.size() && a.added == b.added;
+           a.height == b.height && a.fps == b.fps && a.codec == b.codec && a.pauses.size() == b.pauses.size() && a.markers == b.markers && a.added == b.added;
 }
 }  // namespace
 
@@ -270,6 +270,7 @@ void Library::update(Entry& e, qint64 now) {
 
     // czas poczatku i dane z pliku opisu
     c.pauses.clear();
+    c.markers.clear();
     if (s) {
         c.channel = s->channel;
         c.part = part >= 0 ? part + 1 : 0;
@@ -286,6 +287,10 @@ void Library::update(Entry& e, qint64 now) {
         }
         for (const Sidecar::Pause& p : s->pauses)
             if (p.atMs > startMs) c.pauses.append({p.atMs - startMs, p.durationMs});
+        // markery tej czesci: od jej poczatku do poczatku nastepnej
+        const double endMs = part >= 0 && part + 1 < s->parts.size() ? s->parts.at(part + 1).startMs : -1;
+        for (const Sidecar::Marker& m : s->markers)
+            if (m.atMs >= startMs && (endMs < 0 || m.atMs < endMs)) c.markers.append({m.atMs - startMs, m.name});
     }
     if (!c.start.isValid()) {
         c.start = timeFromName(c.name);

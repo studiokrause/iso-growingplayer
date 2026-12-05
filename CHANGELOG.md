@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Markers set in ISO Recorder 3.9 are shown on the player timeline (hover for the name).
+
 ## 0.3 (2026-11-30)
 
 First public release: a replay player for ISO Recorder recordings that are still growing.

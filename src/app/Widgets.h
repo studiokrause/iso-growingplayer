@@ -86,6 +86,7 @@ public:
         qint64 bufferUs = 0;            // > 0: plik rosnie
         double fps = 25;
         QList<Mark> marks;
+        QList<QPair<qint64, QString>> flags;    // markery nagrania (ISO Recorder): polozenie i nazwa
         bool operator==(const Data&) const = default;
     };
     explicit Timeline(QWidget* parent = nullptr);
@@ -97,6 +98,7 @@ signals:
     void seek(qint64 posUs);
 
 protected:
+    bool event(QEvent* e) override;        // podpowiedz z nazwa markera
     void paintEvent(QPaintEvent*) override;
     void mousePressEvent(QMouseEvent*) override;
     void mouseMoveEvent(QMouseEvent*) override;

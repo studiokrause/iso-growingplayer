@@ -1,10 +1,12 @@
 #include "Widgets.h"
 
+#include <QHelpEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyle>
 #include <QStyleOptionSlider>
+#include <QToolTip>
 #include <QWheelEvent>
 #include <cmath>
 
@@ -207,6 +209,18 @@ void Timeline::setData(const Data& d) {
     update();
 }
 
+bool Timeline::event(QEvent* e) {
+    if (e->type() == QEvent::ToolTip) {
+        auto* help = static_cast<QHelpEvent*>(e);
+        for (const auto& [us, name] : m_d.flags)
+            if (std::abs(xAt(us) - help->pos().x()) <= 5) {
+                QToolTip::showText(help->globalPos(), name, this);
+                return true;
+            }
+    }
+    return QWidget::event(e);
+}
+
 void Timeline::resetZoom() {
     m_zoomLength = 0;
     update();
@@ -266,6 +280,15 @@ void Timeline::paintEvent(QPaintEvent*) {
         p.fillRect(flag, Theme::blue);
         p.setPen(Qt::white);
         p.drawText(flag, Qt::AlignCenter, QLatin1String(letter));
+    }
+    // markery nagrania: zolta kreska z trojkatem u gory
+    for (const auto& [us, name] : m_d.flags) {
+        if (us < from || us > to) continue;
+        const double x = xAt(us);
+        p.fillRect(QRectF(x - 0.5, track.top(), 1.5, track.height()), QColor(0xff, 0xd8, 0x3d));
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0xff, 0xd8, 0x3d));
+        p.drawPolygon(QPolygonF() << QPointF(x - 4, track.top() - 6) << QPointF(x + 4, track.top() - 6) << QPointF(x, track.top() + 1));
     }
     // podzialka czasu
     const double seconds = double(to - from) / 1e6;
