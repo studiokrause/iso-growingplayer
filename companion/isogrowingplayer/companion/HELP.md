@@ -43,3 +43,5 @@ Ready-made buttons: player transport, speed 25 / 50 / 100 % and the others, A–
 25 / 50 / 100 %, marker tiles 1–16, file tiles 1–16, outputs and status.
 
 The OSC paths, the MIDI note map and more: `docs/Remote-Control.md` in the ISO GrowingPlayer package.
+
+ISO GrowingPlayer 0.5 adds the recorder marker commands (previous, next, add to the playlist) to the A-B action.

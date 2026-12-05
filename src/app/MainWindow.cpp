@@ -394,6 +394,13 @@ QWidget* MainWindow::buildPlayer() {
     KeyButton* add = button(QStringLiteral("addab"), T("ADD TO PLAYLIST"), KeyButton::None, [this] { addPoints(); }, {}, true);
     add->setColor(Theme::green);
     ab->addWidget(add);
+    ab->addSpacing(8);
+    ab->addWidget(button(QStringLiteral("recprev"), QStringLiteral("‹ REC"), KeyButton::None, [this] { recorderMarker(QStringLiteral("prev")); },
+                         T("Previous recorder marker"), true));
+    ab->addWidget(button(QStringLiteral("recnext"), QStringLiteral("REC ›"), KeyButton::None, [this] { recorderMarker(QStringLiteral("next")); },
+                         T("Next recorder marker"), true));
+    ab->addWidget(button(QStringLiteral("recadd"), QStringLiteral("+ REC"), KeyButton::None, [this] { recorderMarker(QStringLiteral("add")); },
+                         T("Add the recorder marker to the playlist"), true));
     m_pointsText = label(QString(), "dim");
     m_pointsText->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     m_pointsText->setMinimumWidth(170);
@@ -918,23 +925,79 @@ void MainWindow::toggleLoop() {
     else m_core->player.setLoop(on);
 }
 
-quint64 MainWindow::addClip(qint64 inUs, qint64 outUs) {
-    const PlayerStatus s = m_core->player.status();
+quint64 MainWindow::addClipTo(const QString& path, qint64 inUs, qint64 outUs, const QString& name) {
     if (outUs - inUs < 10000) return 0;
     Clip c;
-    c.file = s.path;
+    c.file = path;
+    c.name = name;
     c.inUs = inUs;
     c.outUs = outUs;
     ClipInfo info;
-    if (m_core->library.clip(s.path, info)) {
+    if (m_core->library.clip(path, info)) {
         c.channel = info.channel;
         c.start = info.wallTime(inUs);
     }
-    const quint64 id = m_core->playlist.add(c);
+    return m_core->playlist.add(c);
+}
+
+quint64 MainWindow::addClip(qint64 inUs, qint64 outUs) {
+    const quint64 id = addClipTo(m_core->player.status().path, inUs, outUs, QString());
+    if (!id) return 0;
     selectClip(id);
     const Clip* added = m_core->playlist.find(id);
     notify(T("Marker %1 added to the playlist: %2 s").arg(added->name).arg(added->lengthUs() / 1e6, 0, 'f', 2));
     return id;
+}
+
+quint64 MainWindow::addSpan(qint64 inUs, qint64 outUs, const QString& name) {
+    const QString path = m_core->player.status().path;
+    quint64 first = 0;
+    if (inUs < 0)
+        for (const ClipInfo& c : m_core->library.clips()) {
+            if (c.durationUs <= 0 || m_core->library.nextPart(c.path).compare(path, Qt::CaseInsensitive) != 0) continue;
+            first = addClipTo(c.path, qMax<qint64>(0, c.durationUs + inUs), c.durationUs, name);
+            break;
+        }
+    const quint64 id = addClipTo(path, qMax<qint64>(0, inUs), outUs, name);
+    if (!id && !first) return 0;
+    selectClip(first ? first : id);
+    const Clip* added = m_core->playlist.find(first ? first : id);
+    qint64 length = added->lengthUs();
+    if (first && id) length += m_core->playlist.find(id)->lengthUs();
+    notify(T("Marker %1 added to the playlist: %2 s").arg(added->name).arg(length / 1e6, 0, 'f', 2));
+    return first ? first : id;
+}
+
+// Markery postawione w ISO Recorderze (plik opisu): skok miedzy nimi i dodanie do playlisty (8 s przed, 2 s po).
+bool MainWindow::recorderMarker(const QString& what) {
+    const PlayerStatus s = m_core->player.status();
+    ClipInfo info;
+    if (s.state == PlayerStatus::Empty || s.state == PlayerStatus::Loading || !m_core->library.clip(s.path, info)) {
+        notify(T("Open a recording first"));
+        return false;
+    }
+    const Sidecar::Marker* found = nullptr;
+    for (const Sidecar::Marker& m : info.markers) {
+        const qint64 us = qint64(m.atMs * 1000);
+        if (what == QLatin1String("next")) {
+            if (us > s.posUs + 50000 && (!found || m.atMs < found->atMs)) found = &m;
+        } else if (what == QLatin1String("prev")) {
+            if (us < s.posUs - 500000 && (!found || m.atMs > found->atMs)) found = &m;
+        } else if (us <= s.posUs + 500000 && (!found || m.atMs > found->atMs)) {
+            found = &m;
+        }
+    }
+    if (!found) {
+        notify(T("No recorder marker there"));
+        return false;
+    }
+    const qint64 at = qint64(found->atMs * 1000);
+    if (what != QLatin1String("add")) {
+        m_core->player.seek(at);
+        notify(found->name);
+        return true;
+    }
+    return addSpan(at - 8000000, qMin(s.durationUs, at + 2000000), found->name) != 0;
 }
 
 void MainWindow::addPoints() {
@@ -952,9 +1015,12 @@ void MainWindow::markLast(double length) {
     }
     const qint64 frame = qint64(1e6 / (s.fps > 1 ? s.fps : 25));
     const qint64 end = m_core->settings.markFromLive ? s.durationUs : qMin(s.durationUs, s.posUs + frame);
-    const qint64 in = qMax<qint64>(0, end - qint64(length * 1e6));
-    if (addClip(in, end)) m_core->points[s.path] = {in, end};
-    if (end - in < qint64(length * 1e6) - frame)
+    const qint64 wanted = end - qint64(length * 1e6);
+    const qint64 in = qMax<qint64>(0, wanted);
+    ClipInfo info;
+    const bool earlier = wanted < 0 && m_core->library.clip(s.path, info) && info.part > 1;     // poczatek w poprzedniej czesci
+    if (addSpan(wanted, end)) m_core->points[s.path] = {in, end};
+    if (!earlier && end - in < qint64(length * 1e6) - frame)
         notify(T("Only %1 s were available — the marker is shorter").arg((end - in) / 1e6, 0, 'f', 1));
 }
 
@@ -1155,6 +1221,9 @@ const KeyAction kKeyActions[] = {
     {"custom3", 0, "mark custom length C%1", 3, "custom 3", "F3", false},
     {"custom4", 0, "mark custom length C%1", 4, "custom 4", "F4", false},
     {"markFrom", 0, "mark from playhead / live end", -1, "fromtoggle", "", false},
+    {"recPrev", 0, "previous recorder marker", -1, "recmarker prev", "[", false},
+    {"recNext", 0, "next recorder marker", -1, "recmarker next", "]", false},
+    {"recAdd", 0, "add the recorder marker to the playlist", -1, "recmarker add", "K", false},
     {"addFiles", 2, "add files to the list", -1, "choosefiles", "Ctrl+O", false},
     {"nextFile", 0, "next file", -1, "filestep 1", "", false},
     {"previousFile", 0, "previous file", -1, "filestep -1", "", false},
@@ -1211,7 +1280,7 @@ void MainWindow::updateTooltips() {
     static const char* const map[][2] = {
         {"home", "start"}, {"back5", "back5"}, {"back1", "back1"}, {"stepback", "frameBack"}, {"play", "toggle"}, {"stepfwd", "frameForward"},
         {"fwd1", "forward1"}, {"fwd5", "forward5"}, {"end", "end"}, {"live", "live"}, {"seta", "setA"}, {"setb", "setB"}, {"clearab", "clearAB"},
-        {"playab", "playAB"}, {"loop", "repeatAB"}, {"addab", "addAB"}, {"from", "markFrom"}, {"last1", "mark1"}, {"last2", "mark2"},
+        {"playab", "playAB"}, {"loop", "repeatAB"}, {"addab", "addAB"}, {"recprev", "recPrev"}, {"recnext", "recNext"}, {"recadd", "recAdd"}, {"from", "markFrom"}, {"last1", "mark1"}, {"last2", "mark2"},
         {"last3", "mark3"}, {"last5", "mark5"}, {"last10", "mark10"}, {"last15", "mark15"}, {"last30", "mark30"}, {"custom1", "custom1"},
         {"custom2", "custom2"}, {"custom3", "custom3"}, {"custom4", "custom4"}, {"speed0_0", "speed0"}, {"speed0_25", "speed25"},
         {"speed0_33", "speed33"}, {"speed0_50", "speed50"}, {"speed0_100", "speed100"}, {"speed0_150", "speed150"}, {"speed0_200", "speed200"},
@@ -1339,6 +1408,7 @@ bool MainWindow::command(const QString& name, const QStringList& args) {
     else if (name == QLatin1String("loop")) toggleLoop();
     else if (name == QLatin1String("addab")) addPoints();
     else if (name == QLatin1String("last")) markLast(num(0, 5));
+    else if (name == QLatin1String("recmarker")) return recorderMarker(args.value(0));
     else if (name == QLatin1String("custom")) markLast(m_core->settings.custom[size_t(qBound(1, int(num(0, 1)), 4) - 1)]);
     else if (name == QLatin1String("from")) m_core->settings.markFromLive = args.value(0) == QLatin1String("live");
     else if (name == QLatin1String("buffer")) { m_core->settings.bufferSeconds = num(0, 2); m_core->applySettings(); }

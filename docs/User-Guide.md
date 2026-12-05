@@ -1,6 +1,6 @@
 # ISO GrowingPlayer — User guide
 
-Version 0.3. [Back to the README](../README.md) · [Remote control](Remote-Control.md)
+Version 0.5. [Back to the README](../README.md) · [Remote control](Remote-Control.md)
 
 ## Contents
 
@@ -67,8 +67,11 @@ catches up with the recording.
 - Speed 0% (still picture) to 200%, forward only, without frame interpolation in slow motion.
 - **A/B points**, repeat A–B, add A–B to the playlist.
 - **Mark the last** 1, 2, 3, 5, 10, 15 or 30 seconds, or four custom lengths (right-click a button to change it). They
-  end at the playhead (default) or at the live end (`FROM LIVE`). A marker never crosses into the previous part of a
-  split recording.
+  end at the playhead (default) or at the live end (`FROM LIVE`). A marker that starts in the previous part of a split
+  recording becomes two consecutive playlist entries, played without a break when **Auto next** is on.
+- **Recorder markers** (set in ISO Recorder 3.9 or newer) appear as yellow flags on the timeline; hover one for its
+  name. **‹ REC** and **REC ›** jump to the previous and next one in the open file; **+ REC** adds the last one at or
+  before the playhead to the playlist, from 8 s before it to 2 s after it, under its name.
 - **Split recordings**: the player continues with the next part by itself; **LIVE** jumps to the newest part.
 - A double click on a recording starts it: a growing one at its live end, a finished one from the first frame. With
   **Auto play after double click** off (under the list) it only opens.
@@ -130,6 +133,8 @@ previous / next file and more) can be given one there. The defaults:
 | `I` `O` `X` | Set A / set B / clear |
 | `P` `R` | Play A–B / repeat A–B |
 | `M` or `Insert` | Add A–B to the playlist |
+| `[` `]` | Previous / next recorder marker |
+| `K` | Add the recorder marker to the playlist |
 | `1` … `7` | Mark the last 1, 2, 3, 5, 10, 15, 30 s |
 | `F1` … `F4` | Mark the last C1 … C4 seconds |
 | `Enter` `.` | Playlist: play / pause, stop |

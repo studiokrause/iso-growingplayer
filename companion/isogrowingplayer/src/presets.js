@@ -70,6 +70,9 @@ export function buildPresets(label) {
 		['ab/play', 'PLAY\nA-B'],
 		['ab/loop', 'REPEAT\nA-B', [fb('repeat', {}, BLUE)]],
 		['ab/add', 'ADD\nA-B', [], GREEN],
+		['recmarker/previous', 'PREV\nREC MARK'],
+		['recmarker/next', 'NEXT\nREC MARK'],
+		['recmarker/add', 'ADD\nREC MARK', [], GREEN],
 	])
 	const marks = ['1', '2', '3', '5', '10', '15', '30'].map((s) =>
 		button(`mark_${s}`, `Mark the last ${s} s`, `MARK\n${s} s`, 'player_mark', { command: `mark/${s}` }),

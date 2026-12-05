@@ -47,7 +47,8 @@ pictures are generated images, not a real event.*
   Files without new data are marked as paused or stopped.
 - **Thumbnails** in the list, taken from the middle of each file; for a recording in progress they follow its growth.
   Hover over a badge (P, PL, GROWING, NO DATA …) for its meaning.
-- **Recorder markers**: markers set in ISO Recorder (3.9 and newer) appear on the timeline; hover one for its name.
+- **Recorder markers**: markers set in ISO Recorder (3.9 and newer) appear on the timeline; jump between them (`[`, `]`)
+  and add one to the playlist (`K`), from the window, the keyboard, OSC, MIDI or Companion.
 - **Player**: play / pause, frame and second steps, timeline with scrubbing and mouse-wheel zoom, **LIVE** button,
   speed slider from **0% (still) to 200%** with presets, time of day of the current frame.
 - **A/B points**, repeat A–B, add A–B to the playlist.

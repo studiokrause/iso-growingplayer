@@ -50,6 +50,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\dist\IsoGrowingPlayer\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+; do 0.3 w paczce byl nieuzywany instalator Visual C++
+Type: files; Name: "{app}\vc_redist.x64.exe"
+
 [Icons]
 Name: "{autoprograms}\ISO GrowingPlayer"; Filename: "{app}\IsoGrowingPlayer.exe"
 Name: "{autodesktop}\ISO GrowingPlayer"; Filename: "{app}\IsoGrowingPlayer.exe"; Tasks: desktopicon

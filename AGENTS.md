@@ -1,6 +1,6 @@
 # ISO GrowingPlayer — stan projektu i instrukcje dla kolejnego modelu
 
-Stan na 2026‑11‑30, wersja **0.3** (pierwsza publiczna). Właściciel pisze po polsku i tak należy mu odpowiadać.
+Stan na 2026‑12‑05, wersja **0.5** (0.4 pominięte na życzenie właściciela; 0.3 była pierwszą publiczną). Właściciel pisze po polsku i tak należy mu odpowiadać.
 
 ## Co to jest
 
@@ -127,3 +127,11 @@ Patrz tabela w `README.md`. Przed wydaniem uruchom wszystkie, na paczce z `-Exe 
 
 Odtwarzanie wstecz, przełączanie kamer po czasie zegarowym, markery przez granicę części,
 eksport klipów, dekodowanie sprzętowe.
+
+## 0.5
+
+- Markery ISO Recordera: `Sidecar::markers` → `ClipInfo::markers`; polecenie `recmarker prev|next|add` (`MainWindow::recorderMarker`).
+  Marker przez granicę części = dwie pozycje playlisty (`addSpan`), bez zmian w silniku.
+- Paczka: biblioteki Visual C++ obok EXE (jak ISO Recorder 3.7).
+- Znany błąd testu: `remote_test.ps1` „seek 2.0 (float)” daje 1.96 (jedna klatka); występuje też w 0.3.
+

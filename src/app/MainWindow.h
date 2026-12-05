@@ -86,6 +86,11 @@ private:
     void addPoints();
     void markLast(double seconds);
     quint64 addClip(qint64 inUs, qint64 outUs);
+    quint64 addClipTo(const QString& path, qint64 inUs, qint64 outUs, const QString& name);
+    // Marker od inUs do outUs na osi biezacego pliku; inUs < 0 = poczatek lezy w poprzedniej czesci nagrania -
+    // wtedy powstaja dwie kolejne pozycje playlisty (grane bez przerwy).
+    quint64 addSpan(qint64 inUs, qint64 outUs, const QString& name = {});
+    bool recorderMarker(const QString& what);        // "prev", "next", "add"
     void editCustom(int index);
     quint64 selectedClip() const;
     void selectClip(quint64 id);

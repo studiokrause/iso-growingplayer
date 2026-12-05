@@ -1,6 +1,6 @@
 # ISO GrowingPlayer — Remote control (OSC, MIDI, Stream Deck)
 
-Version 0.3. Control both players from a show-control desk, a tablet (TouchOSC and similar), a Stream Deck or a MIDI
+Version 0.5. Control both players from a show-control desk, a tablet (TouchOSC and similar), a Stream Deck or a MIDI
 controller.
 OSC and MIDI run the same commands as the buttons of the program, so they behave the same.
 
@@ -52,6 +52,8 @@ Rules:
 | `/isogp/player/a` `b` | button | Set point A / B at the current frame |
 | `/isogp/player/ab/clear` `play` `add` | button | Clear A–B, play A–B, add A–B to the playlist |
 | `/isogp/player/ab/loop` | button | Repeat A–B on / off |
+| `/isogp/player/recmarker/previous` `next` | button | Jump to the previous / next ISO Recorder marker |
+| `/isogp/player/recmarker/add` | button | Add the recorder marker to the playlist |
 | `/isogp/player/loop/on` `off` | button | Repeat A–B, set directly |
 | `/isogp/player/mark/1` `2` `3` `5` `10` `15` `30` (any number) | button | Mark the last N seconds into the playlist |
 | `/isogp/player/mark` | value, seconds | The same with a value |
@@ -172,6 +174,7 @@ buttons (for example Korg nanoKONTROL2) are set up with Learn.
 | 34–37 | Mark last C1–C4 | 78–93 | Cue marker 1–16 |
 | 38 | Mark from playhead / live | CC (learn) | Player speed fader (middle = 100%) |
 | 39 / 40 | Next / previous file | CC (learn) | Playlist speed fader, player position fader |
+| 94 / 95 | Previous / next recorder marker | 96 | Recorder marker to the playlist |
 
 **Button lights:** with an output chosen, the program sends the assigned note or CC with value 127 when the state is
 active (playing, paused, live, current speed preset, A or B set, repeat, loaded file number, current marker, NDI,
@@ -180,7 +183,7 @@ buttons may need an "external LED" mode.
 
 ## Stream Deck (Bitfocus Companion)
 
-1. In Companion open **Modules → Import module package** and choose `isogrowingplayer-0.3.0.tgz` (download of the release,
+1. In Companion open **Modules → Import module package** and choose `isogrowingplayer-0.5.0.tgz` (download of the release,
    also in the program folder `companion\`).
 2. Add the connection **ISO GrowingPlayer**, enter the address of the computer and the OSC port (8100).
 3. Drag the ready-made **presets** onto the Stream Deck: player transport, **speed 25 / 50 / 100%** of both players, A–B,

@@ -1,8 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.5
 
-- Markers set in ISO Recorder 3.9 are shown on the player timeline (hover for the name).
+- **Recorder markers** (ISO Recorder 3.9 and newer): shown on the timeline with their names; **‹ REC** / **REC ›** jump to the
+  previous / next one, **+ REC** adds it to the playlist (8 s before, 2 s after). Keys `[`, `]`, `K`; OSC
+  `/isogp/player/recmarker/previous|next|add`, MIDI and the Companion module.
+- **Markers across a part boundary**: a marker (recorder marker or “last N seconds”) that starts in the previous part of
+  the recording is added as two consecutive playlist entries, played without a break when *Auto next* is on.
+- **Fix: on computers with an older Visual C++ runtime the program could close right after the splash screen.** The
+  runtime libraries are now next to the program (installer and ZIP).
+- The user guide is included in the packages. New splash screen number and screenshot.
+- Version 0.4 was skipped.
 
 ## 0.3 (2026-11-30)
 

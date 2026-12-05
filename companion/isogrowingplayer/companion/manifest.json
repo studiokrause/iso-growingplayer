@@ -5,7 +5,7 @@
 	"name": "isogrowingplayer",
 	"shortname": "isogp",
 	"description": "Control ISO GrowingPlayer: both players (transport, speed, A-B, markers), the playlist, files, NDI and monitoring, with the status shown on Stream Deck buttons",
-	"version": "0.3.0",
+	"version": "0.5.0",
 	"license": "MIT",
 	"repository": "git+https://github.com/studiokrause/iso-growingplayer.git",
 	"bugs": "https://github.com/studiokrause/iso-growingplayer/issues",

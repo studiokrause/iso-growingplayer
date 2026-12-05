@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
-project(IsoGrowingPlayer VERSION 0.3.0 LANGUAGES CXX)
-set(APP_VERSION_SHORT "0.3")
+project(IsoGrowingPlayer VERSION 0.5.0 LANGUAGES CXX)
+set(APP_VERSION_SHORT "0.5")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

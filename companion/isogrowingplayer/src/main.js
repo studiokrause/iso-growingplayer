@@ -51,6 +51,9 @@ const AB = choice([
 	['ab/play', 'Play A-B'],
 	['ab/loop', 'Repeat A-B (toggle)'],
 	['ab/add', 'Add A-B to the playlist'],
+	['recmarker/previous', 'Previous recorder marker'],
+	['recmarker/next', 'Next recorder marker'],
+	['recmarker/add', 'Recorder marker to the playlist'],
 ])
 const MARKS = choice([
 	['mark/5', 'Last 5 s'],

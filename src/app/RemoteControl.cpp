@@ -99,6 +99,10 @@ const QList<Command>& commands() {
         add(QStringLiteral("/monitor/playlist"), 2, "listen to the playlist");
         for (int i = 1; i <= kFiles; ++i) add(QStringLiteral("/file/%1").arg(i), 0, "open file %1 of the list", i);
         for (int i = 1; i <= kCueNotes; ++i) add(L + QStringLiteral("cue/%1").arg(i), 1, "cue marker %1", i);
+        // markery z ISO Recordera (0.5) - na koncu przyciskow, zeby wczesniejsze nuty sie nie przesunely
+        add(P + "recmarker/previous", 0, "previous recorder marker");
+        add(P + "recmarker/next", 0, "next recorder marker");
+        add(P + "recmarker/add", 0, "add the recorder marker to the playlist");
         // suwaki (CC): domyslnie bez przypisania
         c.append({kRoot + P + "speed", 0, "speed (fader)", -1, true});
         c.append({kRoot + L + "speed", 1, "speed (fader)", -1, true});
@@ -295,6 +299,11 @@ bool RemoteControl::runCommand(const QString& path, const QVariantList& args) {
             return false;
         }
         if (n != 3) return false;
+        if (a == QLatin1String("recmarker")) {
+            const QString what = b == QLatin1String("previous") ? QStringLiteral("prev") : b;
+            if (what != QLatin1String("prev") && what != QLatin1String("next") && what != QLatin1String("add")) return false;
+            return press([&] { window("recmarker", {what}); });
+        }
         if (a == QLatin1String("frame") && (b == QLatin1String("back") || b == QLatin1String("forward")))
             return press([&] { player.step(b == QLatin1String("back") ? -1 : 1); });
         if (a == QLatin1String("jump")) {
