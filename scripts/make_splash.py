@@ -8,6 +8,7 @@
 #   ikona 42 px w prawym gornym rogu (918, 25).
 # Uzycie:  python scripts\make_splash.py      (wymaga Pillow i numpy)
 import os
+import shutil
 import re
 
 import numpy as np
@@ -136,6 +137,7 @@ def main():
     img.paste(icon, (918 * SS, 25 * SS), Image.composite(icon.getchannel('A'), Image.new('L', icon.size, 0), round_mask))
 
     img.convert('RGB').resize(SIZE, Image.LANCZOS).save(path('res', 'splash.png'), optimize=True)
+    shutil.copyfile(path('res', 'splash.png'), path('docs', 'splash.png'))     # ten sam obraz na gorze README
     print('res/splash.png', SIZE, 'version', version)
 
 

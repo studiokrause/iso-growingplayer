@@ -40,6 +40,12 @@ Wygląd i konwencje jak w ISO Recorderze.
   Qt / GStreamera popraw numery i linki w notatkach i README; żadnych wtyczek GPL w paczce.
 - Zabijaj tylko procesy, które sam uruchomiłeś; testy używają `ISOGP_PROFILE` / `ISOREC_PROFILE`.
 
+## Dokumentacja
+
+`README.md` (splash, zrzut, spis i odnośniki — układ jak w ISO Recorderze), `docs/User-Guide.md` (obsługa),
+`docs/Remote-Control.md` (OSC, MIDI, Stream Deck). Opis działania funkcji dopisuj do instrukcji, nie do README.
+`docs/splash.png` to kopia `res/splash.png` (robi ją `make_splash.py`), `docs/icon.png` — kopia `res/icon.png`.
+
 ## Układ kodu
 
 ```
